@@ -21,8 +21,8 @@ const router = useRouter();
 const authStore = useAuthStore();
 
 const form = reactive<LoginPayload>({
-  firstName: "Djosef",
-  lastName: "Deidy",
+  first_name: "Djosef",
+  last_name: "Deidy",
   email: "deidy@gmail.com",
   password: "654321",
 });
@@ -69,7 +69,7 @@ async function handleLogin() {
         <label for="first-name">First name</label>
         <input
           id="first-name"
-          v-model="form.firstName"
+          v-model="form.first_name"
           type="text"
           placeholder="Enter your first name"
           required
@@ -80,7 +80,7 @@ async function handleLogin() {
         <label for="last-name">Last name</label>
         <input
           id="last-name"
-          v-model="form.lastName"
+          v-model="form.last_name"
           type="text"
           placeholder="Enter your last name"
           required
