@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, reactive } from "vue";
 import { storeToRefs } from "pinia";
 import { useTasksStore } from "@/stores/tasks";
+import { useDashboard } from "@/stores/dashboard";
 
 // Types
 import type { Task, TaskStatus, CreateTaskPayload } from "@/types/task";
@@ -18,6 +19,7 @@ import Overview from "@/components/dashboard/Overview.vue";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 
 const store = useTasksStore();
+const dashboardStore = useDashboard();
 
 const { loading, error, tasks } = storeToRefs(store);
 
@@ -109,6 +111,7 @@ async function submit(payload: CreateTaskPayload) {
     selectedTask.value = null;
 
     await store.fetchTasks();
+    await dashboardStore.getOverviewList();
   } catch (e) {
     window.alert(e instanceof Error ? e.message : "Could not save task");
   }
@@ -119,6 +122,7 @@ async function toggle(task: Task) {
 
   try {
     await store.updateTaskStatus(task.id, nextStatus);
+    await dashboardStore.getOverviewList();
   } catch (e) {
     window.alert(e instanceof Error ? e.message : "Could not update task");
   }
@@ -134,6 +138,7 @@ async function remove() {
     selectedTask.value = null;
 
     await store.fetchTasks();
+    await dashboardStore.getOverviewList();
   } catch (e) {
     window.alert(e instanceof Error ? e.message : "Could not delete task");
   }

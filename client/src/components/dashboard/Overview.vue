@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { dashboardApi } from "@/api";
-import AppIcon from "@/components/UI/AppIcon.vue";
+import { onMounted } from "vue";
+import { storeToRefs } from "pinia";
 
-// Types
-import type { Overview } from "@/types/dashboard/overview";
+import AppIcon from "@/components/UI/AppIcon.vue";
+import { useDashboard } from "@/stores/dashboard";
+
+const dashboardStore = useDashboard();
+
+const { overviewList } = storeToRefs(dashboardStore);
 
 // Props
 const props = withDefaults(
@@ -16,18 +19,9 @@ const props = withDefaults(
   },
 );
 
-// Data
-const overviewList = ref<Overview[]>();
-
-// Methods
-async function getOverviewList() {
-  return await dashboardApi.getOverviews();
-}
-
 // Lifecicle hooks
 onMounted(async () => {
-  const data = await getOverviewList();
-  overviewList.value = data;
+  await dashboardStore.getOverviewList();
 });
 </script>
 
