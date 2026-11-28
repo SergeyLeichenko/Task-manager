@@ -1,6 +1,6 @@
 export interface LoginPayload {
-  firstName?: string;
-  lastName?: string;
+  first_name?: string;
+  last_name?: string;
   email: string;
   password: string;
 }
@@ -8,6 +8,6 @@ export interface LoginPayload {
 export interface User {
   id: number;
   email: string;
-  firstName?: string |undefined;
-  lastName?: string | undefined;
+  first_name?: string |undefined;
+  last_name?: string | undefined;
 }

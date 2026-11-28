@@ -1,6 +1,9 @@
 CREATE DATABASE IF NOT EXISTS task_manager CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE task_manager;
 
+-- 1. Видаляємо стару версію таблиці (якщо вона порожня і створювалася зі старими назвами колонок)
+DROP TABLE IF EXISTS table_name;
+
 -- Tasks
 CREATE TABLE IF NOT EXISTS tasks (
   id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -57,3 +60,12 @@ CREATE TABLE IF NOT EXISTS dashboard_overview (
   link_name VARCHAR(180),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Додавання даних в таблицю
+INSERT INTO tasks (id, title, description, status, priority, created_at, updated_at)
+OVERRIDING SYSTEM VALUE
+VALUES
+(1, 'Plan portfolio project', 'Set up the API, database, and Vue interface.', 'done', 'medium', '2026-10-12 17:12:30', '2026-10-30 17:24:20'),
+
+-- Оновлюємо лічильник id, щоб наступна нова задача автоматично отримала id = 2
+SELECT setval(pg_get_serial_sequence('tasks', 'id'), COALESCE(MAX(id), 1)) FROM tasks;

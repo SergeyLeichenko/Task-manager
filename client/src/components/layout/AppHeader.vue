@@ -9,9 +9,6 @@ import { useAuthStore } from "@/stores/auth";
 // Types
 import type { DropdownAccountList } from "@/types/app";
 
-// Icons
-import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
-
 // Props
 defineProps<{ title?: string }>();
 
@@ -31,12 +28,12 @@ const dropdownRef = ref<HTMLElement | null>(null);
 // Computed
 const fullNameUser = computed(() => {
   return isAuthenticated.value
-    ? `${user.value?.firstName} ${user.value?.lastName}`
+    ? `${user.value?.first_name} ${user.value?.last_name}`
     : "My account";
 });
 
 const avatar = computed(() => {
-  const f = user.value?.firstName;
+  const f = user.value?.first_name;
 
   return `${f?.at(0)?.toLocaleUpperCase()}`;
 });
@@ -88,7 +85,7 @@ onBeforeUnmount(() => {
           </li>
         </ul>
       </div>
-      <AppIcon :name="'faChevronDown'" class="chevron-down" />
+      <AppIcon :name="'faChevronDown'" class="chevron-down" @click="openList" />
     </div>
   </header>
 </template>
@@ -131,7 +128,8 @@ onBeforeUnmount(() => {
 
 .chevron-down {
   font-size: 12px;
-  color: var(--grey);
+  color: var(--grey) !important;
+  margin-left: 2px;
 }
 
 .header {
