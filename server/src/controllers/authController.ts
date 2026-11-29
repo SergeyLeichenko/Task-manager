@@ -42,7 +42,7 @@ export async function login(req: Request, res: Response) {
 
     if (!user) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        email: "Invalid email",
       });
     }
 
@@ -50,7 +50,7 @@ export async function login(req: Request, res: Response) {
 
     if (!isPasswordValid) {
       return res.status(401).json({
-        message: "Invalid email or password",
+        password: "Invalid password",
       });
     }
 
