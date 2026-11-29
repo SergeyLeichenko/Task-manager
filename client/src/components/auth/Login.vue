@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from "vue";
 import { useRouter } from "vue-router";
+import { storeToRefs } from "pinia";
 import { useAuthStore } from "@/stores/auth";
 
 // Types
@@ -20,14 +21,14 @@ const props = withDefaults(
 const router = useRouter();
 const authStore = useAuthStore();
 
-const form = reactive<LoginPayload>({
-  first_name: "Djosef",
-  last_name: "Deidy",
-  email: "deidy@gmail.com",
-  password: "654321",
-});
+const { error: errors } = storeToRefs(authStore);
 
-const error = ref("");
+const form = reactive<LoginPayload>({
+  first_name: "",
+  last_name: "",
+  email: "",
+  password: "",
+});
 const loading = ref(false);
 
 // Computed
@@ -37,7 +38,7 @@ const buttonSubmit = computed(() => {
 
 // Methods
 async function handleLogin() {
-  error.value = "";
+  errors.value = {};
   loading.value = true;
 
   try {
@@ -51,8 +52,8 @@ async function handleLogin() {
     }
 
     await router.push({ name: "dashboard" });
-  } catch {
-    error.value = "Invalid email or password";
+  } catch(error) {
+    console.error(error);
   } finally {
     loading.value = false;
   }
@@ -73,7 +74,10 @@ async function handleLogin() {
           type="text"
           placeholder="Enter your first name"
           required
+          :class="{ invalid: errors?.first_name }"
+          @input="authStore.clearError('first_name')"
         />
+        <small class="error" v-if="errors?.first_name">{{ errors?.first_name }}</small>
       </div>
 
       <div v-if="props.tab !== 'login'" class="form-group">
@@ -84,7 +88,10 @@ async function handleLogin() {
           type="text"
           placeholder="Enter your last name"
           required
+          :class="{ invalid: errors?.last_name }"
+          @input="authStore.clearError('last_name')"
         />
+        <small class="error" v-if="errors?.last_name">{{ errors?.last_name }}</small>
       </div>
 
       <div class="form-group">
@@ -95,7 +102,10 @@ async function handleLogin() {
           type="email"
           placeholder="Enter your email"
           required
+          :class="{ invalid: errors?.email }"
+          @input="authStore.clearError('email')"
         />
+        <small class="error" v-if="errors?.email">{{ errors?.email }}</small>
       </div>
 
       <div class="form-group">
@@ -106,11 +116,14 @@ async function handleLogin() {
           type="password"
           placeholder="Enter your password"
           required
+          :class="{ invalid: errors?.password }"
+          @input="authStore.clearError('password')"
         />
+        <small class="error" v-if="errors?.password">{{ errors?.password }}</small>
       </div>
 
-      <p v-if="error" class="error">
-        {{ error }}
+      <p v-if="errors.general || errors.message" class="error">
+        {{ errors.general || errors.message }}
       </p>
 
       <button type="submit" :disabled="loading">
@@ -188,7 +201,12 @@ button:disabled {
 
 .error {
   margin-bottom: 12px;
-  color: var(--red);
+  color: var(--red) !important;
   font-size: 13px;
+  font-weight: 500;
+}
+
+.invalid {
+  border: 1px solid var(--red);
 }
 </style>

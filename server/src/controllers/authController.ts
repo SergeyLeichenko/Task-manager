@@ -78,19 +78,26 @@ export async function registration(req: Request, res: Response) {
   try {
     const { firstName, lastName, email, password } = req.body;
 
-    if (
-      typeof firstName !== "string" ||
-      typeof lastName !== "string" ||
-      typeof email !== "string" ||
-      typeof password !== "string" ||
-      !firstName.trim() ||
-      !lastName.trim() ||
-      !email.trim() ||
-      !password
-    ) {
-      return res.status(400).json({
-        message: "First name, last name, email, password are required",
-      });
+    const errors: Record<string, string> = {};
+
+    if (typeof firstName !== "string" || !firstName.trim()) {
+      errors.first_name = "First name is required";
+    }
+
+    if (typeof lastName !== "string" || !lastName.trim()) {
+      errors.last_name = "Last name is required";
+    }
+
+    if (typeof email !== "string" || !email.trim()) {
+      errors.email = "Email is required";
+    }
+
+    if (typeof password !== "string" || !password) {
+      errors.password = "Password is required";
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json(errors);
     }
 
     const normalizedEmail = email.trim().toLowerCase();

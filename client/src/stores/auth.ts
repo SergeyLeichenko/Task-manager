@@ -4,60 +4,65 @@ import { ref, computed } from "vue";
 import type { LoginPayload, User } from "@/types/auth";
 
 import { authApi } from "@/api/auth.api";
+import { useApiError } from "@/composables/useApiError";
 
 export const useAuthStore = defineStore("auth", () => {
   const user = ref<User | null>(null);
-  const error = ref<string | null>(null);
+  const { error, setError, clearError } = useApiError();
 
   const isAuthenticated = computed(() => !!user.value);
 
   async function login(payload: LoginPayload) {
-    error.value = null;
+    clearError();
 
     try {
       user.value = await authApi.login(payload);
     } catch (err) {
-      error.value = err instanceof Error ? err.message : "Login failed";
+      setError(err, "Login failed");
+      throw err;
     }
   }
 
   async function registration(payload: LoginPayload) {
-    error.value = null;
+    clearError();
 
     try {
       user.value = await authApi.registration(payload);
     } catch (err) {
-      error.value = err instanceof Error ? err.message : "Registration failed";
+      setError(err, "Login failed");
+      throw err;
     }
   }
 
   async function fetchUser() {
-    error.value = null;
+    clearError();
 
     try {
       user.value = await authApi.getMe();
     } catch (err) {
-      error.value = err instanceof Error ? err.message : "Not found";
+      setError(err, "Login failed");
+      throw err;
     }
   }
 
   async function logout() {
-    error.value = null;
+    clearError();
 
     try {
       await authApi.logout();
 
       user.value = null;
     } catch (err) {
-      error.value = err instanceof Error ? err.message : "Error logout";
-
+      setError(err, "Login failed");
       throw err;
     }
   }
 
   return {
     user,
+    error,
     isAuthenticated,
+    clearError,
     login,
     registration,
     fetchUser,

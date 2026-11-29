@@ -2,6 +2,18 @@ const API_BASE_URL = import.meta.env.VITE_API_URL;
 
 type RequestOptions = RequestInit;
 
+export class HttpError extends Error {
+  status: number;
+  data?: Record<string, string>;
+
+  constructor(status: number, message: string, data?: Record<string, string>) {
+    super(message);
+    this.name = "HttpError";
+    this.status = status;
+    this.data = data;
+  }
+}
+
 async function request<T>(
   path: string,
   options: RequestOptions = {},
@@ -19,12 +31,10 @@ async function request<T>(
   });
 
   if (!response.ok) {
-    const message = await response
-      .json()
-      .then((data: { message?: string }) => data.message)
-      .catch(() => undefined);
+    const data = await response.json().catch(() => undefined);
 
-    throw new Error(message || `HTTP ${response.status}`);
+    const message = data?.message || `HTTP ${response.status}`;
+    throw new HttpError(response.status, message, data);
   }
 
   if (response.status === 204) {
