@@ -7,12 +7,22 @@ import authRoutes from "./routes/authRoutes";
 import dashboardRoutes from "./routes/dashboardRoutes";
 
 import { notFound, errorHandler } from "./middleware/error-handler";
+import { rateLimit } from "express-rate-limit";
 
 export const app = express();
+
+app.set("trust proxy", 1);
+
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+});
 
 const allowedOrigins = ["http://localhost:5173", env.CLIENT_ORIGIN].filter(
   Boolean,
 ) as string[];
+
+app.use(limiter);
 
 app.use(
   cors({

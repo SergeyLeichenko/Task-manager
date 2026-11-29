@@ -39,19 +39,20 @@ export async function login(req: Request, res: Response) {
     );
 
     const user = rows[0];
+    const errors: Record<string, string> = {};
 
     if (!user) {
-      return res.status(401).json({
-        email: "Invalid email",
-      });
+      errors.email = "Invalid email";
     }
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
-      return res.status(401).json({
-        password: "Invalid password",
-      });
+      errors.password = "Invalid password"; 
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return res.status(400).json(errors);
     }
 
     const token = generateToken(user.id);
