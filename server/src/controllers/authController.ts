@@ -77,15 +77,15 @@ export async function login(req: Request, res: Response) {
 
 export async function registration(req: Request, res: Response) {
   try {
-    const { firstName, lastName, email, password } = req.body;
+    const { first_name, last_name, email, password } = req.body;
 
     const errors: Record<string, string> = {};
 
-    if (typeof firstName !== "string" || !firstName.trim()) {
+    if (typeof first_name !== "string" || !first_name.trim()) {
       errors.first_name = "First name is required";
     }
 
-    if (typeof lastName !== "string" || !lastName.trim()) {
+    if (typeof last_name !== "string" || !last_name.trim()) {
       errors.last_name = "Last name is required";
     }
 
@@ -123,7 +123,7 @@ export async function registration(req: Request, res: Response) {
       `INSERT INTO users ("first_name", "last_name", email, password)
        VALUES ($1, $2, $3, $4)
        RETURNING id, "first_name", "last_name", email`,
-      [firstName.trim(), lastName.trim(), normalizedEmail, hashedPassword],
+      [first_name.trim(), last_name.trim(), normalizedEmail, hashedPassword],
     );
 
     return res.status(201).json({
