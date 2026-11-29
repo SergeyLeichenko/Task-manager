@@ -43,13 +43,13 @@ export async function login(req: Request, res: Response) {
 
     if (!user) {
       errors.email = "Invalid email";
+    } else {
+      const isPasswordValid = await bcrypt.compare(password, user.password);
+      if (!isPasswordValid) {
+        errors.password = "Invalid password";
+      }
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-
-    if (!isPasswordValid) {
-      errors.password = "Invalid password"; 
-    }
 
     if (Object.keys(errors).length > 0) {
       return res.status(400).json(errors);
@@ -126,9 +126,15 @@ export async function registration(req: Request, res: Response) {
       [first_name.trim(), last_name.trim(), normalizedEmail, hashedPassword],
     );
 
+    const newUser = rows[0];
+
+    // Generate token and set cookie
+    const token = generateToken(newUser.id);
+    res.cookie(COOKIE_NAME, token, cookieOptions);
+
     return res.status(201).json({
       message: "Registration successful",
-      user: rows[0],
+      user: newUser,
     });
   } catch (error) {
     console.error("Registration error:", error);

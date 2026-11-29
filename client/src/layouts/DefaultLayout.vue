@@ -11,17 +11,11 @@ import { useAuthStore } from "@/stores/auth";
 
 const route = useRoute();
 const { isAuthenticated } = storeToRefs(useAuthStore());
-const { fetchUser } = useAuthStore();
 
 // Computed
 const pageTitle = computed(() =>
   typeof route.meta.title === "string" ? route.meta.title : "Task Manager",
 );
-
-// lifecicle hooks
-onMounted( async() => {
-  await fetchUser();
-})
 </script>
 
 <template>
